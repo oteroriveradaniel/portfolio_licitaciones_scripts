@@ -11,15 +11,14 @@ def load_data(data, connection, collection):
         database = connection.get_database("licitaciones")
         db_collection = database.get_collection(collection)
 
-        num_items = db_collection.estimated_document_count()
-
         print("Cargando datos en", collection, "...")
 
-        if num_items > 0:
-            print("Omitida", "/", num_items, "documentos.")
-        else:
-            items = db_collection.insert_many(data)
-            print(len(items.inserted_ids), "nuevos documentos.")
+        for contrato in data:
+            if contrato:
+                database_item = db_collection.find_one({"identifier": contrato["identifier"]})
+                if not database_item:
+                    print(contrato)
+                    db_collection.insert_one(contrato)
 
     except Exception as e:
         raise Exception(e)
